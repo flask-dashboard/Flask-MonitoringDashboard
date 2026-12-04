@@ -30,6 +30,8 @@ When alerts are sent
 --------------------------
 
 An alert is sent the first time an exception of a given kind occurs, and never again for that kind.
+Client errors raised with ``abort()`` (an ``HTTPException`` with a 4xx code, such as a 401 for a
+missing session) are not alerted on: they are answers the app chose to give. The dashboard still lists them.
 Two exceptions are of the same kind when they have the same type and were raised along the same call
 path: the same functions in the same files. The message and the line numbers are ignored, so
 ``KeyError('user 1 not found')`` and ``KeyError('user 2 not found')`` raised from the same function

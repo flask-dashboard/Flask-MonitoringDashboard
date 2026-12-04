@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 This project adheres to `Semantic Versioning <http://semver.org/>`_.
 Please note that the changes before version 1.10.0 have not been documented.
 
+Unreleased
+----------
+
+Changed
+^^^^^^^
+- No alerts for client errors: an ``HTTPException`` with a 4xx code (e.g. ``abort(401)``) is still listed in the dashboard, but not alerted on
+
 v5.1.0
 ----------
 **Minor Release - Exception Alerting**

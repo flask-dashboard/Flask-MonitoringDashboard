@@ -135,3 +135,27 @@ def test_failing_alert_does_not_stop_saving(session, request_1, alerting_config)
         _collector_with(first, second).save_to_db(request_1.id, session, alerting_config)
 
     assert session.query(ExceptionOccurrence).filter_by(request_id=request_1.id).count() == before + 2
+
+
+def _aborted(code):
+    from flask import abort
+
+    try:
+        abort(code)
+    except Exception as e:
+        return e
+
+
+def test_client_errors_are_saved_but_not_alerted(session, request_1, alerting_config):
+    from flask_monitoringdashboard.database import ExceptionOccurrence
+
+    unauthorized, server_error = _aborted(401), _aborted(500)
+    _forget(session, _fp(unauthorized))
+    _forget(session, _fp(server_error))
+    before = session.query(ExceptionOccurrence).filter_by(request_id=request_1.id).count()
+
+    with patch("flask_monitoringdashboard.core.exceptions.exception_collector.send_alert") as send_alert:
+        _collector_with(unauthorized, server_error).save_to_db(request_1.id, session, alerting_config)
+
+    assert [call.args[0].code for call in send_alert.call_args_list] == [500]
+    assert session.query(ExceptionOccurrence).filter_by(request_id=request_1.id).count() == before + 2

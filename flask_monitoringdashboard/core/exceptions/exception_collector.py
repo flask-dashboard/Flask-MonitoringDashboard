@@ -2,6 +2,7 @@ import copy
 from typing import Union
 
 from sqlalchemy.orm import Session
+from werkzeug.exceptions import HTTPException
 
 from flask_monitoringdashboard.core.config import Config
 from flask_monitoringdashboard.core.logger import log
@@ -56,7 +57,7 @@ class ExceptionCollector:
         endpoint_id, stack_trace_snapshot_id = save_exception_occurence_to_db(
             request_id, session, e, type(e), e.__traceback__, is_user_captured
         )
-        if not config.alert_enabled:
+        if not config.alert_enabled or _is_client_error(e):
             return
         try:
             if not claim_alert_fingerprint(alert_fingerprint(e, e.__traceback__)):
@@ -67,6 +68,14 @@ class ExceptionCollector:
         except Exception as alert_error:
             # alerting must never prevent the remaining exceptions of this request from being saved
             print("Flask-MonitoringDashboard: could not send alert:", alert_error)
+
+def _is_client_error(e: BaseException) -> bool:
+    """
+    A 4xx raised with abort() (missing session, unknown id, bad input) is the answer the app chose
+    to give, not a failure of the app. It is still listed in the dashboard, but not alerted on.
+    """
+    return isinstance(e, HTTPException) and e.code is not None and e.code < 500
+
 
 def _get_copy_of_exception(e: BaseException):
     """
