@@ -2,7 +2,7 @@
 Contains all functions that access an StackLine object.
 """
 
-from sqlalchemy import desc, distinct
+from sqlalchemy import desc
 from sqlalchemy.orm import joinedload
 
 from flask_monitoringdashboard.database import StackLine, Request
@@ -65,7 +65,8 @@ def get_grouped_profiled_requests(session, endpoint_id):
     of the tuple is a list of StackLine-objects.
     """
     t = (
-        session.query(distinct(StackLine.request_id).label('id'))
+        session.query(StackLine.request_id.label('id'))
+        .distinct()
         .filter(Request.endpoint_id == endpoint_id)
         .join(Request.stack_lines)
         .order_by(StackLine.request_id.desc())

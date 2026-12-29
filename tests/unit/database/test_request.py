@@ -52,7 +52,7 @@ def test_add_request_stamps_current_time(endpoint, session):
     )
     after = datetime.now(timezone.utc).replace(tzinfo=None)
 
-    request = session.query(Request).get(request_id)
+    request = session.get(Request, request_id)
     time_requested = request.time_requested.replace(tzinfo=None)
     assert before <= time_requested <= after
 

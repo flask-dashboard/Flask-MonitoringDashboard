@@ -126,7 +126,7 @@ def test_set_rule_post(dashboard_user, endpoint, session):
 
     assert response.status_code == 200
     assert response.data == b'OK'
-    endpoint = session.query(Endpoint).get(endpoint.id)  # reload the endpoint
+    endpoint = session.get(Endpoint, endpoint.id)  # reload the endpoint
     assert endpoint.monitor_level == 3
 
 
